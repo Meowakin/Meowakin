@@ -83,4 +83,6 @@ Jobs applied to (via Greenhouse.io):
 - Escalation Engineer, Cockroach Labs
 - Senior IT Systems Engineer, Care Access
 
+Taking it easy for the holidays (treat myself)
+
 
