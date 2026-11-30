@@ -1,1 +1,1 @@
-TODO: #9 Security definitely not needed for a blog
+Follow all standard security practices, make no mistakes.
