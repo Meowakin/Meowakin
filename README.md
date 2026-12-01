@@ -1,4 +1,20 @@
 # Meowakin
-Baby's first forays into Github in a slightly more structured manner.  My primary interest is in Observability, but I'm finding that a lack of first-hand experience in instrumentation is hindering my capabilities.
+Observability engineer. A decade of experience in production monitoring as operations across networking devices, Windows, Linux, and Kubernetes infrastructure.
 
-My current plans involve creating a very simple game/simulation that is instrumented to feed data into a free Honeycomb account to serve as a proof of concept.
+## Why I care about this
+
+Most of that decade was spent on the operator side: platforms, thresholds, alert routing, incident response. During that time, I have explored a wealth of data and had been designing monitoring around the gaps in that data. I found that my best work was always when I understood what that data could (and more importantly, could not) tell us.
+
+That's what drew me to the model Honeycomb argues for — wide events, high cardinality treated as a feature rather than a cost, and the core analysis loop as the actual unit of work. Observability as the ability to answer questions you didn't plan for, without shipping new code to answer them.
+
+The version I keep coming back to: developer intent should stay legible all the way into production. 
+
+## Projects
+
+idle-dps — an idle simulation I'm using as an instrumentation testbed. Traces, metrics and logs over OTLP; wide-event span design; sampling and cardinality policy written down as repo standards rather than left implicit. The game is scaffolding. The telemetry is the point. Likely to see a new incarnation soon (tm)
+
+homelab — a containerized Ansible control node and the infrastructure it configures. Currently includes an OTel Collector set to feed any telemetry I generate to Honeycomb.
+
+## Currently
+
+Recently acquired my GitHub Foundations certification and deliberating my next move
