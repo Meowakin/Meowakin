@@ -7,8 +7,9 @@ personal details. See `PROFILE-CONTEXT.md` for what never belongs here.
 | --- | --- | --- |
 | `pre-commit` | Before the commit is created | Lines added in the staged changes, plus file names that look like resumes or unreadable documents (`.pdf`, `.docx`) |
 | `commit-msg` | After the message is written | The commit message |
+| `pre-push` | Before commits leave your machine | Every commit in the push that the remote doesn't have yet: added lines, added files, and messages |
 
-Both use `privacy-check.sh`, which looks for two kinds of match:
+All three use `privacy-check.sh`, which looks for two kinds of match:
 
 - **Generic patterns**, committed here: email addresses and phone numbers.
 - **Private patterns**, kept in a file **outside this repository**: your name,
@@ -55,7 +56,34 @@ and commit again.
 `git commit --no-verify` skips hooks entirely. Don't use it here: if the hook
 is wrong, fix the hook in its own commit.
 
+## Agents, and why there is a staging repo
+
+A hook on your own machine is not a control against an AI agent. Anything
+running as your user with a shell can pass `--no-verify`, override
+`core.hooksPath`, edit these scripts, or read the private patterns file. Cloud
+agents commit from their own containers, where your hooks never run at all.
+
+So agents never get write access to this public repository. They work in a
+**private staging repo** that shares this repo's history. Promotion to public
+is a step only you take, from your own machine:
+
+```sh
+git fetch staging
+git log -p origin/main..staging/main   # read what the agent wrote
+git merge --ff-only staging/main
+git push origin main                   # pre-push scans every new commit
+```
+
+`pre-push` checks each commit, not just the final files, so content that an
+agent added and later deleted is still caught: deleting it in a later commit
+does not remove it from history.
+
+The `Privacy scan` workflow in `.github/workflows/` runs the generic checks
+on every push to either repo, as an early warning. It never receives the
+private list, because an agent that can push can edit the workflow and read
+anything the workflow can.
+
 ## Limits
 
 Hooks run only on the machine where they are configured. They do not run for
-edits made in the GitHub web editor, and they do not scan existing history.
+edits made in the GitHub web editor.
