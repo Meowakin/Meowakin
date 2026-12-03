@@ -7,6 +7,9 @@
 # including commits written somewhere else (such as the private staging
 # repo), which never ran your local pre-commit hook.
 
+. "$(git rev-parse --show-toplevel)/.githooks/privacy-check.sh"
+require_private_patterns   # stop here with a clear message if the list is missing
+
 remote="$1"
 zero="0000000000000000000000000000000000000000"
 status=0
