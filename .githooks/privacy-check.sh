@@ -39,7 +39,7 @@ require_private_patterns() {
   if [ ! -f "$PRIVATE_PATTERNS" ]; then
     echo "privacy-check: private patterns file not found:" >&2
     echo "  $PRIVATE_PATTERNS" >&2
-    echo "Create it (see .githooks/README.md), then commit again." >&2
+    echo "Create it (see .githooks/README.md), then try again. Nothing was checked." >&2
     exit 1
   fi
 }
