@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Git runs this before every commit. A non-zero exit cancels the commit.
+# It checks only the lines being ADDED in this commit (the staged diff),
+# so existing content does not block unrelated changes.
+
+. "$(git rev-parse --show-toplevel)/.githooks/privacy-check.sh"
+require_private_patterns
+
+status=0
+
+# Resume-like files and documents the hook cannot read as text.
+blocked_names="$(git diff --cached --name-only --diff-filter=ACR \
+  | grep -i -E '(resume|r[eé]sum[eé]|(^|[/_. -])cv([/_. -]|$))|\.(pdf|docx?|odt|rtf|pages)$')"
+if [ -n "$blocked_names" ]; then
+  echo "privacy-check: these files look like resumes or documents that can't be scanned:" >&2
+  printf '%s\n' "$blocked_names" | sed 's/^/    /' >&2
+  status=1
+fi
+
+# Added lines in each staged file, checked file by file so the message
+# names the file. -z keeps file names with spaces intact.
+while IFS= read -r -d '' file; do
+  [ "$file" = ".githooks/privacy-check.sh" ] && continue  # holds the generic regexes themselves
+  git diff --cached -U0 --no-color --no-ext-diff -- "$file" \
+    | grep '^+' | grep -v '^+++' | cut -c2- \
+    | scan_text "$file" || status=1
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+
+if [ $status -ne 0 ]; then
+  echo "" >&2
+  echo "Commit refused. Remove the content above and stage again." >&2
+  echo "This repository is public; see PROFILE-CONTEXT.md." >&2
+fi
+exit $status

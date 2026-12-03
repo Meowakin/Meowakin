@@ -1,0 +1,38 @@
+# Early warning for agent work: scans pushed commits for email addresses,
+# phone numbers and resume-like files. It deliberately has NO access to the
+# private patterns list. An agent that can push can also edit this workflow,
+# so anything this job can read, an agent could read too. The private list is
+# checked only on your own machine, by the pre-push hook, when you promote.
+name: Privacy scan
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan new commits
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          touch "$RUNNER_TEMP/no-private-patterns.txt"
+          export PRIVACY_PATTERNS_FILE="$RUNNER_TEMP/no-private-patterns.txt"
+          if [ -n "$BASE" ]; then
+            range="$BASE..HEAD"                     # pull request
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            range="$BEFORE..HEAD"                   # push to an existing branch
+          else
+            range="HEAD"                            # new branch: scan its whole history
+          fi
+          echo "Scanning $range"
+          bash .githooks/scan-commits.sh $range

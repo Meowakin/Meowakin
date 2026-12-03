@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Git runs this after you write the commit message. $1 is the path to the
+# message file. Commit messages are public too, so they get the same check.
+
+. "$(git rev-parse --show-toplevel)/.githooks/privacy-check.sh"
+require_private_patterns
+
+# Ignore comment lines Git adds to the message template.
+if ! grep -v '^#' "$1" | scan_text "commit message"; then
+  echo "" >&2
+  echo "Commit refused. Reword the message and commit again." >&2
+  exit 1
+fi
+exit 0
